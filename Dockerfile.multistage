@@ -1,0 +1,58 @@
+# ==============================
+# Stage 1: Build
+# ==============================
+
+FROM python:3.12-slim AS builder
+
+# Set the application working directory
+WORKDIR /app
+
+# Copy dependency definition
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt --target=/app/lib
+
+# Copy application source code
+COPY . .
+
+
+# ==============================
+# Stage 2: Runtime
+# ==============================
+
+FROM gcr.io/distroless/python3-debian12:nonroot
+
+# Set the application working directory
+WORKDIR /app
+
+# Copy Python dependencies from the builder stage
+COPY --from=builder /app/lib /app/lib
+
+# Copy application entry point
+COPY --from=builder /app/app.py /app/app.py
+
+# Copy application templates
+COPY --from=builder /app/templates /app/templates
+
+
+# ==============================
+# Runtime Settings
+# ==============================
+
+# Set Python module search path
+ENV PYTHONPATH=/app/lib
+
+# Show Python logs immediately in Docker
+ENV PYTHONUNBUFFERED=1
+
+
+# ==============================
+# Application Settings
+# ==============================
+
+# Application port
+EXPOSE 5000
+
+# Start the application
+CMD ["app.py"]

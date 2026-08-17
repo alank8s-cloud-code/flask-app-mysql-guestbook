@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Flask MySQL App</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 50px auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .message {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .message:last-child {
+            border-bottom: none;
+        }
+
+        .message h3 {
+            margin: 0 0 5px;
+        }
+
+        .message p {
+            color: #555;
+        }
+
+        .date {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .delete {
+            background: #dc3545;
+            margin-top: 8px;
+        }
+
+        .delete:hover {
+            background: #a71d2a;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <h1>🐳 Flask + MySQL Docker App</h1>
+
+
+    <!-- Add Message -->
+
+    <div class="card">
+
+        <h2>Add Message</h2>
+
+        <form action="/add" method="POST">
+
+            <label>Name</label>
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                required
+            >
+
+
+            <label>Message</label>
+
+            <textarea
+                name="message"
+                placeholder="Enter your message"
+                required
+            ></textarea>
+
+
+            <button type="submit">
+                Add Message
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Messages -->
+
+    <div class="card">
+
+        <h2>Messages</h2>
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message">
+
+                    <h3>
+                        {{ message.name }}
+                    </h3>
+
+                    <p>
+                        {{ message.message }}
+                    </p>
+
+                    <div class="date">
+                        {{ message.created_at }}
+                    </div>
+
+
+                    <form
+                        action="/delete/{{ message.id }}"
+                        method="POST"
+                    >
+
+                        <button
+                            type="submit"
+                            class="delete"
+                        >
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No messages found.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

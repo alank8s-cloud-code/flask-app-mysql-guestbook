@@ -1,0 +1,41 @@
+services:
+  database:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    networks:
+      - guest-network
+    volumes:
+      - mysql-db:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    env_file:
+      .env
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "$${MYSQL_USER}", "-p$${MYSQL_PASSWORD}"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  backend:
+    image: alank8scloud/flask-mysql-guestbook:1.0
+    container_name: backend-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      .env
+    networks:
+      - guest-network
+    depends_on:
+      database:
+        condition: service_healthy
+
+networks:
+  guest-network:
+    driver: bridge
+volumes:
+  mysql-db:
+

@@ -1,0 +1,4 @@
+suraj-env/
+flask-venv/
+*.md
+message.sql
