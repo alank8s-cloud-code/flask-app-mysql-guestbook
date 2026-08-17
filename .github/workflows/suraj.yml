@@ -1,0 +1,43 @@
+name: Code review and Dependency check with git leaks add
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # git-leaks-check:
+  #  runs-on: ubuntu-latest
+  #  steps:
+  #    - name: Code Checkout
+  #      uses: actions/checkout@v6
+  #      with:
+  #        fetch-depth: 0 #  Fetch all history for all branches and tags
+
+  #    - name: Check the git leaks
+  #      uses: gitleaks/gitleaks-action@v3
+  #      env:
+  #          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  code-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup  version 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pip and and dependency
+        run: |
+          pip install --upgrade pip && pip install bandit pip-audit flake8
+          echo "Dependencies install successfully"
+
+      - name: Check linting for python code
+        run: flake8 app.py
+
+      - name: code scan
+        run: bandit -r app.py
+
+      - name: dependencies scan
+        run: pip-audit -r requirements.txt
